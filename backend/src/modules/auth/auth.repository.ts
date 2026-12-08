@@ -15,13 +15,25 @@ export class MysqlAuthRepository implements AuthRepository {
 
   async findByEmail(email: string): Promise<UserCredential | null> {
     const [rows] = await this.pool.execute<UserRow[]>(
-      `SELECT u.id, u.email, u.full_name, u.password_hash, u.is_active, r.name AS role_name
+      `SELECT u.id, u.email, u.name AS full_name, u.password AS password_hash,
+              (u.status = 'Active') AS is_active, r.name AS role_name
        FROM users u INNER JOIN roles r ON r.id = u.role_id
        WHERE u.email = ? LIMIT 1`,
       [email]
     );
-    const row = rows[0];
-    if (!row) return null;
+    return rows[0] ? this.toCredential(rows[0]) : null;
+  }
+
+  async findById(id: number): Promise<UserCredential | null> {
+    const [rows] = await this.pool.execute<UserRow[]>(
+      `SELECT u.id, u.email, u.name AS full_name, u.password AS password_hash,
+              (u.status = 'Active') AS is_active, r.name AS role_name
+       FROM users u INNER JOIN roles r ON r.id = u.role_id WHERE u.id = ? LIMIT 1`, [id]
+    );
+    return rows[0] ? this.toCredential(rows[0]) : null;
+  }
+
+  private toCredential(row: UserRow): UserCredential {
     return {
       id: row.id,
       email: row.email,

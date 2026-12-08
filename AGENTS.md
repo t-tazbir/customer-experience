@@ -10,6 +10,7 @@
 - Use clear names, small modules, explicit types, and async error propagation.
 - Validate every untrusted request body, query, and path parameter before use.
 - Use parameterized SQL only. Use transactions when a business operation touches multiple related records.
+- Use Asia/Dhaka as the business date/timezone for follow-up and overdue calculations. Preserve follow-up and activity rows as append-only history.
 - Return only fields needed by clients; never select or serialize credential hashes into API responses.
 - Keep UI navigation for unfinished features visibly marked as not implemented.
 
@@ -22,10 +23,12 @@
 - Never commit `.env`, secrets, or database credentials. Maintain `.env.example` with placeholders only.
 
 ## Database rules
-- `database/schema.sql` is the approved schema source. Do not alter approved tables or columns without explaining and documenting the proposed migration in `PROJECT_STATUS.md`.
-- Do not infer unspecified production schema details as approved. Record missing DDL/column assumptions and request the approved design before applying schema changes.
+- `database/schema.sql` is the schema source. Do not alter existing approved tables or columns without documenting the migration in `PROJECT_STATUS.md`.
+- Do not represent inferred DDL as pre-approved. If the user explicitly authorizes schema reconstruction because approved DDL is missing, document that it is reconstructed, keep setup additive and non-destructive, and record compatibility/execution status before applying it to a database.
 - Keep DB access parameterized, use least-privilege application credentials, and close pools cleanly.
 - Persistent session storage needs its own provisioned `sessions` table; do not let app startup silently create or modify database tables.
+- Keep schema bootstrap DDL and one-time additive migrations together under `database/`. Explain every schema change in `PROJECT_STATUS.md`; do not use destructive migrations or infer that legacy date fields mean the same thing as new business dates.
+- Password reset tokens must be cryptographically random, stored only as hashes, single-use and expiring. Never return or log reset tokens. SMTP credentials are configuration secrets.
 
 ## Testing requirements
 - Add and run tests for authentication, authorization, invalid credentials, session lifecycle, and unauthorized API access when changing those areas.

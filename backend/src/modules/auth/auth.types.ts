@@ -12,6 +12,7 @@ export interface UserCredential extends AuthUser {
 }
 export interface AuthRepository {
   findByEmail(email: string): Promise<UserCredential | null>;
+  findById?(id: number): Promise<UserCredential | null>;
 }
 export interface PasswordVerifier {
   verify(hash: string, password: string): Promise<boolean>;

@@ -12,6 +12,7 @@ export function createPool(config: AppConfig): mysql.Pool {
     connectionLimit: config.DB_CONNECTION_LIMIT,
     queueLimit: 0,
     enableKeepAlive: true,
-    charset: 'utf8mb4'
+    charset: 'utf8mb4',
+    timezone: 'Z'
   });
 }
