@@ -1,0 +1,9 @@
+{
+  "name": "@cx-issue/frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vite --host 0.0.0.0", "build": "vite build", "preview": "vite preview --host 0.0.0.0" },
+  "dependencies": { "chart.js": "^4.4.7" },
+  "devDependencies": { "@tailwindcss/vite": "^4.0.0", "tailwindcss": "^4.0.0", "vite": "^6.0.7" }
+}

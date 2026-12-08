@@ -1,0 +1,34 @@
+import type { Pool, RowDataPacket } from 'mysql2/promise';
+import type { AuthRepository, UserCredential, RoleName } from './auth.types';
+
+interface UserRow extends RowDataPacket {
+  id: number;
+  email: string;
+  full_name: string;
+  password_hash: string;
+  is_active: number;
+  role_name: RoleName;
+}
+
+export class MysqlAuthRepository implements AuthRepository {
+  constructor(private readonly pool: Pool) {}
+
+  async findByEmail(email: string): Promise<UserCredential | null> {
+    const [rows] = await this.pool.execute<UserRow[]>(
+      `SELECT u.id, u.email, u.full_name, u.password_hash, u.is_active, r.name AS role_name
+       FROM users u INNER JOIN roles r ON r.id = u.role_id
+       WHERE u.email = ? LIMIT 1`,
+      [email]
+    );
+    const row = rows[0];
+    if (!row) return null;
+    return {
+      id: row.id,
+      email: row.email,
+      fullName: row.full_name,
+      passwordHash: row.password_hash,
+      isActive: Boolean(row.is_active),
+      role: row.role_name
+    };
+  }
+}

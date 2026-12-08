@@ -1,0 +1,6 @@
+-- Approved schema DDL was not present in the starter workspace.
+-- This file is intentionally non-destructive: it creates no tables and modifies no approved schema.
+-- Provide the approved MySQL 8 design before adding DDL for the listed business tables.
+-- Authentication currently expects roles(id, name) and
+-- users(id, email, full_name, password_hash, role_id, is_active).
+-- Persistent sessions currently expect the express-mysql-session-compatible `sessions` table.
